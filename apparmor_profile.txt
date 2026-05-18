@@ -1,0 +1,36 @@
+# Учебный профиль AppArmor для test_application.
+# Для применения сохраните файл как:
+#   /etc/apparmor.d/usr.local.bin.test_application
+#
+# Перед загрузкой профиля скопируйте бинарный файл:
+#   sudo cp build/test_application /usr/local/bin/test_application
+
+#include <tunables/global>
+
+profile security_project_test /usr/local/bin/test_application flags=(attach_disconnected) {
+  #include <abstractions/base>
+
+  /usr/local/bin/test_application rix,
+
+  # Разрешаем тестовой программе безопасную запись только во временный файл.
+  /tmp/ r,
+  /tmp/security_project_test.txt rw,
+
+  # Ограничения для /etc: запрещаем чтение чувствительных файлов и запись/запуск.
+  deny /etc/passwd r,
+  deny /etc/shadow r,
+  deny /etc/** wklx,
+
+  # Ограничения для домашних каталогов пользователей.
+  deny /home/** rwklx,
+
+  # Ограничение сетевых ресурсов.
+  deny network,
+
+  # Ограничение опасных возможностей и системных действий.
+  deny capability net_raw,
+  deny capability sys_admin,
+  deny capability sys_ptrace,
+  deny ptrace,
+  deny mount,
+}

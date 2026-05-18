@@ -1,0 +1,28 @@
+# Учебный пример SELinux policy module.
+# Основной вариант для запуска в README.md использует AppArmor,
+# а этот файл показывает альтернативный подход через SELinux.
+
+policy_module(security_project_test, 1.0)
+
+require {
+    type user_t;
+    class file { getattr open read execute map };
+    class process transition;
+}
+
+type security_project_test_t;
+type security_project_test_exec_t;
+
+domain_type(security_project_test_t)
+files_type(security_project_test_exec_t)
+
+# Разрешаем пользователю запустить только саму тестовую программу.
+allow user_t security_project_test_exec_t:file { getattr open read execute map };
+allow user_t security_project_test_t:process transition;
+type_transition user_t security_project_test_exec_t:process security_project_test_t;
+
+# В SELinux действует модель default deny.
+# Поэтому этому домену специально не выдаются разрешения на:
+# - чтение /etc/passwd и файлов домашних каталогов;
+# - создание сетевых сокетов;
+# - ptrace и административные capabilities.
